@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "types": ["node"], "rootDir": ".", "outDir": "node_modules/.deploy-check" },
+  "include": ["api"]
+}

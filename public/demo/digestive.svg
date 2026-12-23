@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="The digestive system">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <polygon points="400.0,20.0 600.0,20.0 640.0,80.0 600.0,140.0 400.0,140.0 360.0,80.0" fill="#e88b8b" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="460.0,140.0 540.0,140.0 540.0,340.0 460.0,340.0" fill="#e6b07a" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="140.0,340.0 420.0,320.0 460.0,440.0 400.0,520.0 220.0,520.0 120.0,440.0" fill="#9a5a3c" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="580.0,320.0 740.0,320.0 860.0,400.0 840.0,520.0 700.0,560.0 600.0,520.0 600.0,440.0" fill="#e7c15c" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="180.0,600.0 820.0,600.0 820.0,860.0 700.0,860.0 700.0,680.0 300.0,680.0 300.0,860.0 180.0,860.0" fill="#c98a6a" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="340.0,720.0 660.0,720.0 660.0,800.0 600.0,850.0 400.0,850.0 340.0,800.0" fill="#f0b6c4" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="400.0,890.0 600.0,890.0 600.0,980.0 400.0,980.0" fill="#a86a5a" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="A plant cell">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <polygon points="40.0,100.0 100.0,40.0 900.0,40.0 960.0,100.0 960.0,900.0 900.0,960.0 100.0,960.0 40.0,900.0" fill="#7bb369" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="90.0,140.0 140.0,90.0 860.0,90.0 910.0,140.0 910.0,860.0 860.0,910.0 140.0,910.0 90.0,860.0" fill="#e6f1d0" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="340.0,300.0 460.0,260.0 700.0,280.0 780.0,400.0 760.0,660.0 640.0,780.0 440.0,800.0 340.0,680.0 300.0,480.0" fill="#9fd3e6" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="310.0,240.0 290.0,300.0 220.0,330.0 150.0,300.0 130.0,240.0 150.0,180.0 220.0,150.0 290.0,180.0" fill="#9a7fc4" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="320.0,700.0 290.0,740.0 220.0,760.0 150.0,740.0 120.0,700.0 150.0,660.0 220.0,640.0 290.0,660.0" fill="#3f9a4a" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="860.0,190.0 840.0,230.0 780.0,250.0 720.0,230.0 700.0,190.0 720.0,150.0 780.0,130.0 840.0,150.0" fill="#e8a04a" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+</svg>
