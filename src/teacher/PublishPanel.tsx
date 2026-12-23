@@ -102,12 +102,13 @@ export default function PublishPanel(p: Props) {
         </details>
       )}
 
+      <button type="button" className="btn danger" disabled={p.busy} onClick={p.onDelete}>Delete this lesson</button>
+
       <details className="private">
         <summary>Your private edit link</summary>
         <p className="hint warn">Anyone with this link can change or delete the lesson. Don't share it with students. Save it somewhere safe: it is the only way back in from another device.</p>
         <input readOnly value={editUrl} aria-label="Private edit link" onFocus={(e) => e.currentTarget.select()} />
         <button type="button" className="btn" onClick={() => doCopy(editUrl, "Edit link")}>Copy edit link</button>
-        <button type="button" className="btn danger" disabled={p.busy} onClick={p.onDelete}>Delete lesson</button>
       </details>
       <p className="sr-note" role="status" aria-live="polite">{note}</p>
     </section>
