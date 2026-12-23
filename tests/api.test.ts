@@ -113,7 +113,7 @@ describe("lessons API", () => {
     expect(((await missingInfo.json()) as { issues: string[] }).issues.join(" ")).toMatch(/explanation/);
 
     await save([goodParts()[0], { ...goodParts()[1], name: "alpha" }]);
-    expect(((await (await publish({ checked: true })).json()) as { issues: string[] }).issues.join(" ")).toMatch(/unique names/);
+    expect(((await (await publish({ checked: true })).json()) as { issues: string[] }).issues.join(" ")).toMatch(/distinct name/);
 
     await save([{ ...goodParts()[0], points: [[10, 10], [40, 40], [40, 10], [10, 40]] }]);
     expect(((await (await publish({ checked: true })).json()) as { issues: string[] }).issues.join(" ")).toMatch(/crosses/);

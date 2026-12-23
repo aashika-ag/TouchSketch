@@ -1,35 +1,16 @@
 // End-to-end check of the teacher flow in a real browser, against a real API process
-// (in-memory store) and a mock "Anthropic" server, so no keys or network are needed.
+// (in-memory store), then the student view on a phone-sized touchscreen. No keys or network needed.
 // Run: npm run e2e   (needs Chrome; set CHROME_PATH if it is not at /usr/bin/google-chrome)
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
-import { createServer } from "node:http";
 import { mkdirSync } from "node:fs";
 
-const API = 8788, WEB = 5174, MOCK = 9099;
+const API = 8788, WEB = 5174;
 const OUT = process.env.E2E_OUT ?? "/tmp/e2e";
 mkdirSync(OUT, { recursive: true });
 const results = [];
 const step = (name, ok, detail = "") => { results.push({ name, ok }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); };
 const assert = (name, cond, detail) => step(name, !!cond, cond ? "" : detail);
-
-// ---- mock Anthropic ------------------------------------------------------------------
-let mockSeen = null;
-const mock = createServer((req, res) => {
-  let body = "";
-  req.on("data", (c) => (body += c));
-  req.on("end", () => {
-    mockSeen = { key: req.headers["x-api-key"], body: JSON.parse(body) };
-    const q = (pts) => pts.map(([x, y]) => [x / 100, y / 100]);
-    res.setHeader("content-type", "application/json");
-    res.end(JSON.stringify({ content: [{ type: "tool_use", name: "report_parts", input: { parts: [
-      { name: "Aorta", info: "The largest artery.", points: q([[38, 30], [38, 14], [44, 6], [54, 4], [62, 10], [62, 30]]) },
-      { name: "Right atrium", info: "", points: q([[14, 36], [44, 34], [46, 52], [14, 52]]) },
-      { name: "Broken bow-tie", info: "bad", points: q([[10, 10], [30, 30], [30, 10], [10, 30]]) },
-    ] } }] }));
-  });
-});
-await new Promise((r) => mock.listen(MOCK, r));
 
 // ---- servers --------------------------------------------------------------------------
 const procs = [];
@@ -37,7 +18,7 @@ const start = (cmd, args, env) => {
   const p = spawn(cmd, args, { env: { ...process.env, ...env }, stdio: "ignore" });
   procs.push(p);
 };
-start("npx", ["tsx", "server/dev.ts"], { PORT: String(API), ANTHROPIC_API_KEY: "sk-mock", ANTHROPIC_BASE_URL: `http://localhost:${MOCK}`, SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "" });
+start("npx", ["tsx", "server/dev.ts"], { PORT: String(API), SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "" });
 start("npx", ["vite", "--port", String(WEB), "--strictPort"], { API_URL: `http://localhost:${API}` });
 const waitFor = async (url) => { for (let i = 0; i < 80; i++) { try { if ((await fetch(url)).ok) return; } catch {} await new Promise((r) => setTimeout(r, 250)); } throw new Error("never came up: " + url); };
 await waitFor(`http://localhost:${API}/api/health`);
@@ -64,9 +45,11 @@ try {
 
   // 1. create
   await page.goto(`http://localhost:${WEB}/`);
+  await page.click('.home-main-button');
+  await page.waitForURL(`http://localhost:${WEB}/create`);
   await page.setInputFiles('input[type="file"]', `${OUT}/heart.png`);
-  await page.fill('input[placeholder^="e.g."]', "Heart lesson");
-  await page.click('button:has-text("Create lesson")');
+  await page.fill('.home-create-form input[maxlength]', "Heart lesson");
+  await page.click('.home-create-button');
   await page.waitForURL(/\/edit\/[a-z0-9]+#t=/);
   const editUrl = page.url();
   assert("create lesson lands on private edit link", /#t=[\w-]{40,}/.test(editUrl), editUrl);
@@ -111,26 +94,19 @@ try {
   await page.click('button:has-text("Undo")');
   assert("the part itself survived the undos", (await page.locator(".part-row").count()) === 1);
 
-  // 4. AI suggestions
-  await page.click('button:has-text("Suggest parts with AI")');
-  await page.waitForSelector(".suggest li");
-  const sugCount = await page.locator(".suggest li").count();
-  assert("AI shows 2 usable suggestions, the bow-tie was dropped on the server", sugCount === 2, `got ${sugCount}`);
-  assert("API key reached the model call only server-side", mockSeen?.key === "sk-mock" && mockSeen.body.messages[0].content[0].source.type === "base64");
-  assert("page never exposes the API key", !(await page.content()).includes("sk-mock"));
-  await page.screenshot({ path: `${OUT}/2-suggestions.png` });
-  assert("publish is blocked while suggestions are unreviewed", await page.locator('button:has-text("Publish")').isDisabled());
-  await page.locator('.suggest li').nth(0).locator('button:has-text("Accept")').click();
-  await page.locator('.suggest li').nth(0).locator('button:has-text("Reject")').click();
-  assert("accept adds a part, reject removes the suggestion", (await page.locator(".part-row").count()) === 2 && (await page.locator(".suggest li").count()) === 0);
+  // 4. a second part
+  await page.click('button:has-text("Add part")');
+  for (const pt of [[14, 56], [46, 56], [46, 80], [14, 80], [14, 56]]) { const [x, y] = at(pt); await page.mouse.click(x, y); }
+  await page.waitForFunction(() => document.querySelectorAll(".part-row").length === 2);
 
   // 5. publish gate: missing explanation / placeholder problems must show
   const problems = await page.locator(".problems").innerText().catch(() => "");
   assert("publish panel lists real problems", /./.test(problems) || (await page.locator('button:has-text("Publish")').isDisabled()), problems);
   await page.screenshot({ path: `${OUT}/3-before-publish.png` });
-  // fix: give the accepted AI part (Aorta) an explanation it already has; ensure the other has one
   for (let i = 0; i < 2; i++) {
     await page.locator(".part-row").nth(i).click();
+    const n = page.locator(".part-form input:not([lang])").first();
+    if (/^part \d+$/i.test(await n.inputValue())) await n.fill("Right ventricle");
     const t = page.locator(".part-form textarea:not([lang])");
     if (!(await t.inputValue()).trim()) await t.fill("Filled in by the teacher.");
   }
@@ -142,11 +118,14 @@ try {
   assert("published: shows student link and QR code", /\/l\/[a-z0-9]+$/.test(studentUrl) && (await page.locator(".qr img").isVisible()), studentUrl);
   await page.screenshot({ path: `${OUT}/4-published.png` });
 
-  const [dl] = await Promise.all([page.waitForEvent("download"), page.click('a:has-text("Download printable sheet")')]);
-  await dl.saveAs(`${OUT}/sheet.pdf`);
   const { readFileSync } = await import("node:fs");
-  assert("teacher downloads a printable PDF", readFileSync(`${OUT}/sheet.pdf`).subarray(0, 4).toString() === "%PDF", dl.suggestedFilename());
-  await page.locator(".published").screenshot({ path: `${OUT}/6-print-panel.png` });
+  const [brf] = await Promise.all([page.waitForEvent("download"), page.click('a:has-text("(.brf)")')]);
+  await brf.saveAs(`${OUT}/sheet.brf`);
+  const brfText = readFileSync(`${OUT}/sheet.brf`, "latin1");
+  assert("Braille file saves as .brf and is not a PDF", brf.suggestedFilename().endsWith(".brf") && brfText.startsWith("heart lesson") && !brfText.includes("%PDF"), brf.suggestedFilename());
+  const [stl] = await Promise.all([page.waitForEvent("download"), page.click('button:has-text("(.stl)")')]);
+  await stl.saveAs(`${OUT}/model.stl`);
+  assert("3D model saves as .stl", stl.suggestedFilename().endsWith(".stl") && readFileSync(`${OUT}/model.stl`, "latin1").startsWith("solid "), stl.suggestedFilename());
 
   // 6. a student (fresh browser context, no token) can open it
   const sctx = await browser.newContext({ viewport: { width: 400, height: 800 } });
@@ -154,13 +133,60 @@ try {
   watch(spage);
   await spage.goto(studentUrl.replace(/^https?:\/\/[^/]+/, `http://localhost:${WEB}`));
   await spage.waitForSelector("h1");
-  assert("student link opens the lesson without any login", (await spage.locator("h1").innerText()) === "Heart lesson" && (await spage.locator("li").count()) === 2);
+  assert("student link opens the lesson without any login", /heart lesson/i.test(await spage.locator("h1").innerText()) && (await spage.locator("svg.student-diagram polygon").count()) === 2);
   const secrets = await spage.content();
   assert("student page has no edit token", !secrets.includes(editUrl.split("#t=")[1]));
-  await spage.goto(`http://localhost:${WEB}/l/demo-heart`);
-  await spage.waitForSelector("h1");
-  assert("demo lesson opens", (await spage.locator("h1").innerText()) === "The human heart");
-  await spage.screenshot({ path: `${OUT}/5-student-demo.png` });
+
+  // 6b. the student screen, on a phone with a real touchscreen. Speech is recorded, not played.
+  const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  await pctx.addInitScript(() => {
+    window.said = [];
+    speechSynthesis.speak = (u) => window.said.push({ text: u.text, lang: u.lang });
+  });
+  const phone = await pctx.newPage();
+  watch(phone);
+  await phone.goto(`http://localhost:${WEB}/l/demo-heart`);
+  await phone.waitForSelector("svg.student-diagram");
+  await phone.waitForTimeout(400);
+  await phone.screenshot({ path: `${OUT}/5-student-phone.png` });
+  assert("phone: page does not scroll sideways", await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  const startBtn = await phone.locator(".student-start").boundingBox();
+  assert("phone: Start is visible without scrolling", startBtn.y + startBtn.height <= 844, `bottom at ${Math.round(startBtn.y + startBtn.height)}px of 844`);
+  await phone.locator(".student-start").tap();
+  assert("phone: Start speaks an instruction", (await phone.evaluate(() => window.said.length)) === 1);
+  await phone.locator("svg.student-diagram").scrollIntoViewIfNeeded();
+  const cdp = await pctx.newCDPSession(phone);
+  const pb = await phone.locator("svg.student-diagram").boundingBox();
+  const px = ([x, y]) => ({ x: pb.x + (x / 100) * pb.width, y: pb.y + (y / 100) * pb.height });
+  const touch = (type, pt) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pt ? [px(pt)] : [] });
+  const said = () => phone.evaluate(() => window.said.splice(0).map((s) => s.text));
+  await said();
+  const scroll0 = await phone.evaluate(() => scrollY);
+  await touch("touchStart", [30, 44]);
+  for (let y = 45; y <= 75; y += 1.5) await touch("touchMove", [30, y]);
+  await touch("touchEnd");
+  const dragged = await said();
+  assert("phone: dragging says each part once, in order", JSON.stringify(dragged) === JSON.stringify(["Right atrium", "Right ventricle"]), JSON.stringify(dragged));
+  assert("phone: dragging does not scroll the page", (await phone.evaluate(() => scrollY)) === scroll0);
+  assert("phone: diagram fills most of the screen width", pb.width >= 300, `${Math.round(pb.width)}px of 390`);
+  assert("phone: nothing covers the diagram after a touch", await phone.evaluate(() => {
+    const svg = document.querySelector("svg.student-diagram"), r = svg.getBoundingClientRect();
+    for (let x = 0.05; x < 1; x += 0.1) for (let y = 0.05; y < 1; y += 0.1) if (!svg.contains(document.elementFromPoint(r.left + x * r.width, r.top + y * r.height))) return false;
+    return true;
+  }));
+  await phone.waitForTimeout(700);
+  for (let i = 0; i < 2; i++) { await touch("touchStart", [70, 75]); await touch("touchEnd"); }
+  const tapped = await said();
+  assert("phone: double-tap says the explanation", /strongest chamber/.test(tapped.at(-1) ?? ""), JSON.stringify(tapped));
+  await phone.locator(".student-lang").tap();
+  await phone.waitForTimeout(700);
+  await touch("touchStart", [30, 70]); await touch("touchEnd");
+  const hi = await phone.evaluate(() => window.said.splice(0));
+  assert("phone: Hindi speaks Hindi text with a Hindi voice", hi[0]?.lang === "hi-IN" && /[\u0900-\u097F]/.test(hi[0].text), JSON.stringify(hi));
+  await phone.locator(".student-list-heading").tap();
+  assert("phone: parts list works as the screen-reader route", (await phone.locator(".student-list-grid button").count()) === 7);
+  await phone.screenshot({ path: `${OUT}/6-student-phone-full.png`, fullPage: true });
+  await pctx.close();
 
   // 7. edit after publish takes it offline
   await page.locator(".part-row").first().click();
@@ -182,8 +208,7 @@ try {
 
   // 9. delete
   page.once("dialog", (d) => d.accept());
-  await page.locator("summary:has-text('private edit link')").click();
-  await page.click('button:has-text("Delete lesson")');
+  await page.click('button:has-text("Delete this lesson")');
   await page.waitForURL(`http://localhost:${WEB}/`);
   assert("delete lesson returns home", true);
 
@@ -195,7 +220,6 @@ try {
 } finally {
   await browser.close();
   procs.forEach((p) => p.kill());
-  mock.close();
   const failed = results.filter((r) => !r.ok).length;
   console.log(`\n${results.length - failed}/${results.length} steps passed`);
   process.exit(failed ? 1 : 0);

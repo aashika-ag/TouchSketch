@@ -28,7 +28,7 @@ npm run dev          # API on :8787 (in-memory store) + web on http://localhost:
 Try the demos at `/l/demo-heart`, `/l/demo-plant-cell`, `/l/demo-digestive`; make a lesson from the home page.
 Without Supabase the API keeps lessons in memory, so they vanish on restart. That is fine for development.
 
-Other commands: `npm run check` (typecheck + unit and API tests) · `npm run e2e` (real-browser test of the whole teacher flow,
+Other commands: `npm run check` (typecheck + unit and API tests) · `npm run e2e` (real-browser test of the teacher flow and the student screen on a phone,
 needs Chrome) · `npm run check:deploy` (runs the API
 the way Vercel does) · `npm run build` · `npm run demo:svg` (redraw demo pictures).
 
@@ -69,7 +69,8 @@ Relative imports in `api/`, `server/` and `shared/` must end in `.js`, or the de
 * The Supabase store and the Vercel config are written and type-checked but have **not been run against a live account** from here.
   `npm run check:supabase` and an early deploy are how you confirm them.
 * Hindi text in the demo lessons was written by us, not reviewed by a native speaker.
-* The printed sheet has not been printed on real swell paper or checked by a braille reader. English only, uncontracted braille.
+* The `.brf` and `.stl` files have not been tried on a real embosser or 3D printer, or checked by a braille reader. English only, uncontracted braille.
+* The 3D model has raised shapes but no braille labels on it yet.
 * No accounts: whoever loses a lesson's private edit link loses the ability to edit it. Abandoned drafts are never cleaned up.
 * The editor is mouse/touch driven (with arrow-key nudging and a full parts list). A fully keyboard-only outlining mode is not built.
 * No blind student has tested this. It follows accessibility guidance but is **unvalidated**; say so.

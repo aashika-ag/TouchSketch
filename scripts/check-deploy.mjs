@@ -26,8 +26,8 @@ check("GET /api/health", r.status === 200, r.status);
 r = await api.fetch(new Request(url("/api/lessons/demo-heart")));
 check("GET a demo lesson", r.status === 200, r.status);
 
-r = await api.fetch(new Request(url("/api/lessons/demo-heart/print")));
-check("GET a printable PDF", r.status === 200 && (await r.text()).startsWith("%PDF"), r.status);
+r = await api.fetch(new Request(url("/api/lessons/demo-heart/print.brf")));
+check("GET a Braille file", r.status === 200 && (await r.text()).startsWith("the human heart"), r.status);
 
 const png = new Uint8Array(60);
 png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);

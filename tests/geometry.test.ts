@@ -52,7 +52,7 @@ describe("geometry", () => {
     const b = { ...part("b", [[50, 50], [70, 50], [70, 70]]), name: "A", info: "" };
     const problems = publishProblems({ ...base, parts: [a, b] });
     expect(problems.some((p) => /explanation/.test(p))).toBe(true);
-    expect(problems.some((p) => /unique names/.test(p))).toBe(true);
+    expect(problems.some((p) => /distinct name/.test(p))).toBe(true);
     const placeholder = { ...part("c", square), name: "Part 3" };
     expect(publishProblems({ ...base, parts: [placeholder] }).join(" ")).toMatch(/placeholder/);
   });

@@ -86,12 +86,16 @@ export const toUnicode = (cells: readonly Cell[]) =>
   cells.map((c) => String.fromCharCode(0x2800 + c.reduce((s, dot) => s + (1 << (dot - 1)), 0))).join("");
 
 const cellKey = (cell: Cell) => [...cell].sort((a, b) => a - b).join("");
-const ASCII_BRAILLE = new Map<string, string>();
-for (const letter of "abcdefghijklmnopqrstuvwxyz") ASCII_BRAILLE.set(cellKey(LETTERS[letter]), letter);
-for (const [char, cells] of Object.entries(PUNCT)) {
-  if (cells.length === 1 && !ASCII_BRAILLE.has(cellKey(cells[0]))) ASCII_BRAILLE.set(cellKey(cells[0]), char);
-}
-ASCII_BRAILLE.set(cellKey(NUMBER), "#");
+/**
+ * North American Braille ASCII: the character a .brf file uses for each cell. It looks like print
+ * but isn't: a full stop (dots 256) is written "4", a comma (dot 2) is "1".
+ */
+const ASCII_BRAILLE = new Map<string, string>(
+  ("a1 b12 c14 d145 e15 f124 g1245 h125 i24 j245 k13 l123 m134 n1345 o135 p1234 q12345 r1235 s234 t2345 " +
+    "u136 v1236 w2456 x1346 y13456 z1356 0356 12 223 325 4256 526 6235 72356 8236 935 !2346 \"5 #3456 $1246 " +
+    "%146 &12346 '3 (12356 )23456 *16 +346 ,6 -36 .46 /34 :156 ;56 <126 =123456 >345 ?1456 @4 [246 \\1256 ]12456 ^45 _456")
+    .split(" ").map((t) => [t.slice(1), t[0]]),
+);
 
 /** Encode simplified English as six-dot ASCII Braille cells for a .brf file. */
 export function toBrf(text: string): string {
@@ -122,11 +126,21 @@ export function lessonToBrf(lesson: { title: string; width: number; height: numb
     }
     return hit;
   };
-  const map = Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => {
+  const cells = Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => {
     const x = (col + 0.5) * 100 / cols, y = (row + 0.5) * ymax / rows;
-    const partIndex = lesson.parts.findIndex((part) => inside(x, y, part.points));
-    return partIndex >= 0 ? "abcdefgh"[partIndex] : " ";
-  }).join(""));
+    // Later parts sit on top, so look from the end. Otherwise a cell wall hides everything inside it.
+    for (let i = lesson.parts.length - 1; i >= 0; i--) if (inside(x, y, lesson.parts[i].points)) return "abcdefgh"[i];
+    return " ";
+  }));
+  // A part too small to catch any cell still gets one, so no letter in the key is missing from the map.
+  lesson.parts.forEach((part, i) => {
+    const letter = "abcdefgh"[i];
+    if (cells.some((row) => row.includes(letter))) return;
+    const mean = (axis: 0 | 1) => part.points.reduce((sum, p) => sum + p[axis], 0) / part.points.length;
+    const at = (value: number, size: number, count: number) => Math.min(count - 1, Math.max(0, Math.floor((value / size) * count)));
+    cells[at(mean(1), ymax, rows)][at(mean(0), 100, cols)] = letter;
+  });
+  const map = cells.map((row) => row.join(""));
   const heading = brfLines(lesson.title);
   const description = brfLines("Braille letters mark each part.");
   const key = lesson.parts.flatMap((part, index) => brfLines(`${"abcdefgh"[index]} ${part.name.slice(0, 35)}`));

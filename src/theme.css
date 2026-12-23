@@ -18,3 +18,28 @@
 }
 
 .home-footer>span:nth-of-type(2),.home-footer>small{font-size:12px!important}.home-saved-missing{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e6eae2;border-radius:9px;background:white;color:#46634c}.home-saved-missing span{margin-left:auto;font-size:14px;color:#718874}
+
+/* Student diagram: as big as the screen allows, and nothing may ever sit on top of it.
+   A label drawn over the picture swallows the student's touches. */
+.student-shell .student-diagram-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; min-height: 0; }
+.student-shell .student-diagram-wrap { width: min(560px, 100%); border-radius: 12px; box-shadow: none; }
+.student-shell .student-below { min-height: 52px; width: 100%; display: flex; align-items: center; justify-content: center; }
+.student-shell .student-now { position: static; transform: none; width: min(420px, 100%); }
+.student-shell .student-now strong { font-size: 18px; }
+.student-shell .student-now button { min-width: 44px; min-height: 44px; }
+.student-shell .student-touch-tip { position: static; }
+.student-shell .student-start { min-height: 48px; padding: 0 16px; }
+.student-shell .student-print { gap: 6px; }
+@media (max-width: 760px) {
+  /* One column: Start, then the diagram at full width, then what you're exploring. */
+  .student-shell .student-workspace { display: flex; flex-direction: column; }
+  .student-shell .student-side { display: contents; }
+  .student-shell .student-start-card { order: 1; }
+  .student-shell .student-picture-card { order: 2; min-height: 0; }
+  .student-shell .student-part-card { order: 3; }
+  .student-shell .student-diagram-area { padding: 8px; }
+  .student-shell .student-intro { padding: 18px 0 14px; }
+  .student-shell .student-card-head { height: auto; padding: 8px 12px; }
+  .student-shell .student-card-head small { display: none; }
+  .student-shell .student-diagram-foot { height: auto; padding: 10px 12px; flex-wrap: wrap; }
+}
