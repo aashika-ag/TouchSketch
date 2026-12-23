@@ -16,3 +16,5 @@
   .editor .topbar label.inline, .editor .status, .editor .toolbar .btn { font-size: 15px !important; }
   .student-shell .student-lang, .student-shell .student-print { font-size: 15px !important; }
 }
+
+.home-footer>span:nth-of-type(2),.home-footer>small{font-size:12px!important}.home-saved-missing{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e6eae2;border-radius:9px;background:white;color:#46634c}.home-saved-missing span{margin-left:auto;font-size:14px;color:#718874}
