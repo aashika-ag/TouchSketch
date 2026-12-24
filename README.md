@@ -1,5 +1,7 @@
 # TouchSketch
 
+**Live website:** [touchsketch.vercel.app](https://touchsketch.vercel.app/)
+
 A teacher turns a textbook diagram into a link. A blind or low-vision student opens it on a phone,
 drags a finger across the diagram and hears what each part is.
 
