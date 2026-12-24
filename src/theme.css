@@ -13,6 +13,18 @@
 .home-page .home-upload, .home-page .home-create-button, .student-shell .student-lang, .student-shell .student-print,
 .student-shell .student-start, .student-shell .student-action-row button { font-size: 16px !important; }
 @media (max-width: 680px) {
+  .home-nav { gap: 10px; }
+  .home-brand { grid-template-columns: 34px auto; column-gap: 7px; }
+  .home-brand>small { display: none; }
+  .home-brand>b { font-size: 16px; white-space: nowrap; }
+  .home-nav-link { font-size: 14px !important; white-space: nowrap; }
+  .home-hero h1 { font-size: clamp(44px, 11vw, 56px); letter-spacing: -1.8px; }
+  .home-hero-copy>p { font-size: 16px !important; }
+  .home-hero { overflow: hidden; }
+  .home-hero-art { min-width: 0; }
+  .home-art-pill { right: 0; }
+  .home-saved-list>a { flex-wrap: wrap; }
+  .home-saved-list>a>span:last-child { font-size: 14px !important; }
   .editor .topbar label.inline, .editor .status, .editor .toolbar .btn { font-size: 15px !important; }
   .student-shell .student-lang, .student-shell .student-print { font-size: 15px !important; }
 }

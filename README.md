@@ -25,7 +25,7 @@ npm install
 npm run dev          # API on :8787 (in-memory store) + web on http://localhost:5173
 ```
 
-Try the demos at `/l/demo-heart`, `/l/demo-plant-cell`, `/l/demo-digestive`; make a lesson from the home page.
+Try the demos at `/l/demo-heart`, `/l/demo-plant-cell`, `/l/demo-physics`; make a lesson from the home page.
 Without Supabase the API keeps lessons in memory, so they vanish on restart. That is fine for development.
 
 Other commands: `npm run check` (typecheck + unit and API tests) · `npm run e2e` (real-browser test of the teacher flow and the student screen on a phone,

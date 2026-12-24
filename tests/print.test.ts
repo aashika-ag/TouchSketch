@@ -74,7 +74,7 @@ describe("tactile layout", () => {
     expect(plan(part("One", box(10, 10, 30)), part("Two", box(40, 10, 30)))).toBe("");
   });
   it("lead lines point at one part, not at a junction", () => {
-    const plan = planTactile(DEMO_LESSONS["demo-digestive"]);
+    const plan = planTactile(DEMO_LESSONS["demo-physics"]);
     const mouth = plan.outlines.find((o) => o.partId === "dig-mouth")!, tip = plan.labels.find((l) => l.partId === "dig-esophagus")!.lead![1];
     expect(Math.min(...mouth.points.map(([x, y]) => Math.hypot(x - tip[0], y - tip[1])))).toBeGreaterThan(8);
   });

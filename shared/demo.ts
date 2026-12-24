@@ -1,6 +1,6 @@
 /**
  * Three built-in lessons. They are served by the API under ids demo-heart,
- * demo-plant-cell and demo-digestive, so the student side can be built and demoed
+ * demo-plant-cell and demo-physics, so the student side can be built and demoed
  * before any teacher tooling or database exists. Drawings in public/demo/*.svg are
  * GENERATED from these polygons (npm run demo:svg), so shapes always line up.
  *
@@ -70,37 +70,13 @@ const plantParts: P[] = [
     points: [[86, 19], [84, 23], [78, 25], [72, 23], [70, 19], [72, 15], [78, 13], [84, 15]] },
 ];
 
-const digestiveParts: P[] = [
-  { id: "dig-mouth", name: "Mouth", nameHi: "मुख",
-    info: "Where food is chewed and mixed with saliva.",
-    infoHi: "यहाँ भोजन चबाया जाता है और लार में मिलता है।",
-    points: [[40, 2], [60, 2], [64, 8], [60, 14], [40, 14], [36, 8]] },
-  { id: "dig-esophagus", name: "Esophagus", nameHi: "ग्रासनली",
-    info: "A muscular tube that pushes food down to the stomach.",
-    infoHi: "मांसपेशियों वाली नली जो भोजन को आमाशय तक धकेलती है।",
-    points: [[46, 14], [54, 14], [54, 34], [46, 34]] },
-  { id: "dig-liver", name: "Liver", nameHi: "यकृत",
-    info: "Makes bile, which helps break down fats.",
-    infoHi: "पित्त बनाता है, जो वसा को पचाने में मदद करता है।",
-    points: [[14, 34], [42, 32], [46, 44], [40, 52], [22, 52], [12, 44]] },
-  { id: "dig-stomach", name: "Stomach", nameHi: "आमाशय",
-    info: "Churns food with acid and enzymes to start breaking down proteins.",
-    infoHi: "अम्ल और एंज़ाइम से भोजन को मथता है और प्रोटीन का पाचन शुरू करता है।",
-    points: [[58, 32], [74, 32], [86, 40], [84, 52], [70, 56], [60, 52], [60, 44]] },
-  { id: "dig-large", name: "Large intestine", nameHi: "बड़ी आंत",
-    info: "Absorbs water from the leftover food and forms waste.",
-    infoHi: "बचे हुए भोजन से पानी सोखती है और मल बनाती है।",
-    points: [[18, 60], [82, 60], [82, 86], [70, 86], [70, 68], [30, 68], [30, 86], [18, 86]] },
-  { id: "dig-small", name: "Small intestine", nameHi: "छोटी आंत",
-    info: "Most digestion finishes here, and nutrients pass into the blood.",
-    infoHi: "अधिकांश पाचन यहीं पूरा होता है और पोषक तत्व रक्त में चले जाते हैं।",
-    points: [[34, 72], [66, 72], [66, 80], [60, 85], [40, 85], [34, 80]] },
-  { id: "dig-rectum", name: "Rectum", nameHi: "मलाशय",
-    info: "Stores waste until it leaves the body.",
-    infoHi: "अपशिष्ट को शरीर से बाहर निकलने तक जमा रखता है।",
-    points: [[40, 89], [60, 89], [60, 98], [40, 98]] },
+const physicsParts: P[] = [
+  { id: "physics-battery", name: "Battery", nameHi: "बैटरी", info: "The battery supplies energy and pushes charge around the circuit.", infoHi: "बैटरी ऊर्जा देती है और परिपथ में आवेश को चलाती है।", points: [[8, 37], [22, 37], [22, 63], [8, 63]] },
+  { id: "physics-switch", name: "Switch", nameHi: "स्विच", info: "The switch opens or closes the circuit. This switch is open.", infoHi: "स्विच परिपथ को खोलता या बंद करता है। यहाँ स्विच खुला है।", points: [[29, 37], [42, 37], [42, 63], [29, 63]] },
+  { id: "physics-resistor", name: "Resistor", nameHi: "प्रतिरोधक", info: "The resistor limits the current in the circuit.", infoHi: "प्रतिरोधक परिपथ में धारा को सीमित करता है।", points: [[49, 37], [66, 37], [66, 63], [49, 63]] },
+  { id: "physics-bulb", name: "Light bulb", nameHi: "बल्ब", info: "Current through the filament makes the bulb glow when the circuit is closed.", infoHi: "बंद परिपथ में धारा फिलामेंट से गुजरकर बल्ब को चमकाती है।", points: [[76, 34], [92, 34], [96, 42], [96, 58], [92, 66], [76, 66], [72, 58], [72, 42]] },
+  { id: "physics-wire", name: "Connecting wire", nameHi: "जोड़ने वाला तार", info: "Wires connect the parts and provide a path for current.", infoHi: "तार भागों को जोड़ते हैं और धारा का मार्ग बनाते हैं।", points: [[4, 12], [96, 12], [96, 22], [88, 22], [88, 17], [12, 17], [12, 83], [88, 83], [88, 78], [96, 78], [96, 88], [4, 88]] },
 ];
-
 function demo(id: string, title: string, file: string, parts: P[]): Lesson {
   return { id, title, imageUrl: `/demo/${file}.svg`, width: 1000, height: 1000, language: "en", published: true, parts };
 }
@@ -108,7 +84,7 @@ function demo(id: string, title: string, file: string, parts: P[]): Lesson {
 export const DEMO_LESSONS: Record<string, Lesson> = {
   "demo-heart": demo("demo-heart", "The human heart", "heart", heartParts),
   "demo-plant-cell": demo("demo-plant-cell", "A plant cell", "plant-cell", plantParts),
-  "demo-digestive": demo("demo-digestive", "The digestive system", "digestive", digestiveParts),
+  "demo-physics": demo("demo-physics", "A simple circuit", "physics", physicsParts),
 };
 
 /** Fill colours for the generated drawings, by part id. */
@@ -117,6 +93,6 @@ export const DEMO_COLORS: Record<string, string> = {
   "heart-ra": "#9db7e3", "heart-la": "#e89a9a", "heart-rv": "#7f9bd1", "heart-lv": "#d96e6e",
   "plant-wall": "#7bb369", "plant-cytoplasm": "#e6f1d0", "plant-vacuole": "#9fd3e6",
   "plant-nucleus": "#9a7fc4", "plant-chloroplast": "#3f9a4a", "plant-mito": "#e8a04a",
-  "dig-mouth": "#e88b8b", "dig-esophagus": "#e6b07a", "dig-liver": "#9a5a3c",
-  "dig-stomach": "#e7c15c", "dig-large": "#c98a6a", "dig-small": "#f0b6c4", "dig-rectum": "#a86a5a",
+  "physics-battery": "#83a9d8", "physics-switch": "#e7ad67", "physics-resistor": "#bd91cc",
+  "physics-bulb": "#efcf62", "physics-wire": "#a3bea0",
 };

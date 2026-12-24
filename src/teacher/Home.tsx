@@ -5,7 +5,7 @@ import { editPath, knownLessons, readToken } from '../lib/tokens';
 const demos=[
  {id:'demo-heart',title:'Inside the human heart',sub:'Follow the path of the blood',src:'/demo/heart.svg',color:'rose'},
  {id:'demo-plant-cell',title:'A plant cell',sub:'A tiny world inside a leaf',src:'/demo/plant-cell.svg',color:'leaf'},
- {id:'demo-digestive',title:'The digestive system',sub:'A journey through the body',src:'/demo/digestive.svg',color:'peach'},
+ {id:'demo-physics',title:'A simple circuit',sub:'Explore the parts of a circuit',src:'/demo/physics.svg',color:'peach'},
 ];
 export default function Home(){
  const mine=knownLessons();
